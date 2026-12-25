@@ -22,6 +22,7 @@ NEO4J_SETTINGS = {
     "database": setting("NEO4J_DATABASE"),
 }
 SERVER_NEO4J_CONFIGURED = all(NEO4J_SETTINGS[key] for key in ("uri", "user", "password"))
+NEO4J_CACHE_VERSION = "waypoint-graph-v1"
 if any(NEO4J_SETTINGS.values()) and not SERVER_NEO4J_CONFIGURED:
     st.error("Configuration Neo4j serveur incomplète : définissez NEO4J_URI, NEO4J_USER et NEO4J_PASSWORD.")
     st.stop()
@@ -40,7 +41,7 @@ NAMES = {"FRMRS":"Marseille","ITGOA":"Gênes","ITCVV":"Civitavecchia","ITMSN":"M
 
 # ---------------- Barre laterale ----------------
 @st.cache_data(show_spinner="Chargement des données Neo4j…")
-def get_data(uri, usr, pwd, db=""):
+def get_data(uri, usr, pwd, db, cache_version):
     return D.load_neo4j(uri, usr, pwd, db or None)
 
 st.sidebar.title("🚢 Paramètres")
@@ -48,9 +49,15 @@ uri, usr, pwd, db = (NEO4J_SETTINGS[key] for key in ("uri", "user", "password", 
 st.sidebar.caption("Connexion Neo4j sécurisée côté serveur.")
 if st.sidebar.button("🔄 Recharger depuis Neo4j"): get_data.clear()
 try:
-    data = get_data(uri, usr, pwd, db)
+    data = get_data(uri, usr, pwd, db, NEO4J_CACHE_VERSION)
+    if "graph" not in data:
+        get_data.clear()
+        data = get_data(uri, usr, pwd, db, NEO4J_CACHE_VERSION)
 except Exception as e:
     st.error(f"Connexion Neo4j impossible ({type(e).__name__}: {str(e)[:160]}). Vérifiez l'URI, les identifiants serveur et l'accès réseau à la base.")
+    st.stop()
+if "graph" not in data:
+    st.error("La réponse Neo4j est obsolète et ne contient pas le graphe. Redémarrez l'application et vérifiez son déploiement.")
     st.stop()
 st.sidebar.caption(f"Source active : **{data['source']}**")
 
