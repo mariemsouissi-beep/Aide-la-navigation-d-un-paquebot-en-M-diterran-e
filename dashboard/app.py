@@ -84,6 +84,14 @@ legs0["ets_share"] = [M.ets_share(ports.loc[a, "country"], ports.loc[b, "country
 legs0["gc_nm"] = [M.hav_nm(ports.loc[a,"lat"], ports.loc[a,"lon"], ports.loc[b,"lat"], ports.loc[b,"lon"]) for a, b in zip(legs0.from_unlocode, legs0.to_unlocode)]
 
 st.title("Aide à la navigation d'un paquebot en Méditerranée")
+photo_col = st.columns([1, 2, 1])[1]
+with photo_col:
+    ship_photo = os.path.join(os.path.dirname(__file__), "assets", "msc-world-europa.jpg")
+    try:
+        st.image(ship_photo, caption="MSC World Europa", width="stretch")
+    except TypeError:
+        st.image(ship_photo, caption="MSC World Europa", use_container_width=True)
+    st.caption("Photo : [CruisePanda](https://cruisepanda.com/)")
 st.caption(f"**{ship['name']}** · circuit 7 nuits Marseille → Gênes → Civitavecchia → Messine → Barcelone → Marseille · semaine météo 1–7 déc. 2026")
 
 tabs = st.tabs(["1 · Navire & ports", "2 · Étapes & distances", "3 · Circuit & météo", "4 · Contraintes & alertes", "5 · Scénarios", "6 · Sensibilité", "7 · Graphe interactif"])
