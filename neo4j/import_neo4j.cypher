@@ -8,6 +8,7 @@ CREATE CONSTRAINT zone_id IF NOT EXISTS FOR (n:WeatherZone) REQUIRE n.zone_id IS
 CREATE CONSTRAINT reg_id  IF NOT EXISTS FOR (n:Regulation) REQUIRE n.reg_id IS UNIQUE;
 CREATE CONSTRAINT route_id IF NOT EXISTS FOR (n:Route) REQUIRE n.route_id IS UNIQUE;
 CREATE CONSTRAINT leg_id  IF NOT EXISTS FOR (n:Leg) REQUIRE n.leg_id IS UNIQUE;
+CREATE CONSTRAINT waypoint_id IF NOT EXISTS FOR (n:Waypoint) REQUIRE n.waypoint_id IS UNIQUE;
 CREATE CONSTRAINT wpoint_id IF NOT EXISTS FOR (n:WeatherPoint) REQUIRE n.point_id IS UNIQUE;
 
 // --- Ports (donnees reelles NGA WPI)
@@ -55,6 +56,13 @@ SET l.seq=toInteger(r.seq), l.distance_nm=toFloat(r.distance_nm), l.available_ho
     l.min_speed_kn_required=toFloat(r.min_speed_kn_required),
     l.departure_local=localdatetime(replace(r.departure_local,' ','T')), l.arrival_local=localdatetime(replace(r.arrival_local,' ','T'))
 MERGE (rt)-[:HAS_LEG]->(l) MERGE (l)-[:DEPARTS_FROM]->(a) MERGE (l)-[:ARRIVES_AT]->(b);
+
+// --- Points de trace des etapes
+LOAD CSV WITH HEADERS FROM 'file:///leg_waypoints.csv' AS r
+MATCH (l:Leg {leg_id:r.leg_id})
+MERGE (w:Waypoint {waypoint_id:r.leg_id + '_' + r.seq})
+SET w.seq=toInteger(r.seq), w.lat=toFloat(r.lat), w.lon=toFloat(r.lon)
+MERGE (l)-[:HAS_WAYPOINT]->(w);
 
 // --- Zones traversees
 LOAD CSV WITH HEADERS FROM 'file:///leg_crosses_zone.csv' AS r

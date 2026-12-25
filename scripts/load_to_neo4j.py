@@ -24,7 +24,7 @@ def main():
         print(f"  {name}: {len(data)} lignes")
     with drv.session(database=a.database) as s:
         if a.reset: run(s, "MATCH (n) DETACH DELETE n"); print("Graphe vidé")
-        for lab, key in [("Ship","ship_id"),("Port","unlocode"),("WeatherZone","zone_id"),("Regulation","reg_id"),("Route","route_id"),("Leg","leg_id"),("WeatherPoint","point_id")]:
+        for lab, key in [("Ship","ship_id"),("Port","unlocode"),("WeatherZone","zone_id"),("Regulation","reg_id"),("Route","route_id"),("Leg","leg_id"),("Waypoint","waypoint_id"),("WeatherPoint","point_id")]:
             run(s, f"CREATE CONSTRAINT {lab.lower()}_key IF NOT EXISTS FOR (n:{lab}) REQUIRE n.{key} IS UNIQUE")
         bulk(s, "ports", "UNWIND $rows AS r MERGE (p:Port {unlocode:r.unlocode}) SET p += r", lambda r: {**r, "pilotage_compulsory": r["pilotage_compulsory"] == "Yes"})
         bulk(s, "ships", "UNWIND $rows AS r MERGE (n:Ship {ship_id:r.ship_id}) SET n += r")
@@ -40,6 +40,11 @@ def main():
             SET l.seq=r.seq, l.distance_nm=r.distance_nm, l.available_hours=r.available_hours, l.min_speed_kn_required=r.min_speed_kn_required,
                 l.departure_local=localdatetime(replace(r.departure_local,' ','T')), l.arrival_local=localdatetime(replace(r.arrival_local,' ','T'))
             MERGE (rt)-[:HAS_LEG]->(l) MERGE (l)-[:DEPARTS_FROM]->(a) MERGE (l)-[:ARRIVES_AT]->(b)""")
+        bulk(s, "leg_waypoints", """UNWIND $rows AS r
+            MATCH (l:Leg {leg_id:r.leg_id})
+            MERGE (w:Waypoint {waypoint_id:r.leg_id + '_' + toString(r.seq)})
+            SET w.seq=toInteger(r.seq), w.lat=toFloat(r.lat), w.lon=toFloat(r.lon)
+            MERGE (l)-[:HAS_WAYPOINT]->(w)""")
         bulk(s, "leg_crosses_zone", "UNWIND $rows AS r MATCH (l:Leg {leg_id:r.leg_id}), (z:WeatherZone {zone_id:r.zone_id}) MERGE (l)-[c:CROSSES]->(z) SET c.pct_of_leg=r.pct_of_leg")
         bulk(s, "alternate_ports", "UNWIND $rows AS r MATCH (a:Port {unlocode:r.unlocode}), (b:Port {unlocode:r.alternate_unlocode}) MERGE (a)-[:ALTERNATE_PORT]->(b)")
         run(s, "MATCH (l:Leg)-[:ARRIVES_AT]->(p:Port)-[:ALTERNATE_PORT]->(alt:Port) MERGE (l)-[:ALTERNATE_PORT]->(alt)")
@@ -54,7 +59,7 @@ def main():
         bulk(s, "scenarios_results", """UNWIND $rows AS r MATCH (l:Leg {leg_id:r.leg_id}) MERGE (sc:Scenario {name:r.scenario}) MERGE (sc)-[x:SETS]->(l)
             SET x.speed_kn=r.speed_kn, x.hours=r.hours, x.fuel_t=r.fuel_t, x.co2_t=r.co2_t, x.cost_eur=r.cost_eur, x.discomfort=r.discomfort_hs2h, x.pelagos_check=r.pelagos_check""")
         n = s.run("MATCH (n) RETURN count(n) AS c").single()["c"]; r_ = s.run("MATCH ()-[r]->() RETURN count(r) AS c").single()["c"]
-        print(f"\nTerminé : {n} nœuds, {r_} relations (attendu : 1223 et 1283)")
+        print(f"\nTerminé : {n} nœuds, {r_} relations (attendu : 1287 et 1347)")
     drv.close()
 
 if __name__ == "__main__": main()

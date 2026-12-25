@@ -25,6 +25,9 @@ SERVER_NEO4J_CONFIGURED = all(NEO4J_SETTINGS[key] for key in ("uri", "user", "pa
 if any(NEO4J_SETTINGS.values()) and not SERVER_NEO4J_CONFIGURED:
     st.error("Configuration Neo4j serveur incomplète : définissez NEO4J_URI, NEO4J_USER et NEO4J_PASSWORD.")
     st.stop()
+if not SERVER_NEO4J_CONFIGURED:
+    st.error("Neo4j est obligatoire. Configurez NEO4J_URI, NEO4J_USER et NEO4J_PASSWORD dans dashboard/.streamlit/secrets.toml.")
+    st.stop()
 
 def show(fig):
     try: st.plotly_chart(fig, width="stretch")
@@ -36,23 +39,19 @@ fr = lambda x, d=1: f"{x:,.{d}f}".replace(",", " ").replace(".", ",")
 NAMES = {"FRMRS":"Marseille","ITGOA":"Gênes","ITCVV":"Civitavecchia","ITMSN":"Messine","ESBCN":"Barcelone","ITLIV":"Livourne","ITNAP":"Naples","ITPMO":"Palerme","ESPMI":"Palma"}
 
 # ---------------- Barre laterale ----------------
-@st.cache_data(show_spinner="Chargement des données…")
-def get_data(kind, uri="", usr="", pwd="", db=""):
-    return D.load_neo4j(uri, usr, pwd, db or None) if kind == "Neo4j" else D.load_csv()
+@st.cache_data(show_spinner="Chargement des données Neo4j…")
+def get_data(uri, usr, pwd, db=""):
+    return D.load_neo4j(uri, usr, pwd, db or None)
 
 st.sidebar.title("🚢 Paramètres")
-src = "Neo4j" if SERVER_NEO4J_CONFIGURED else "CSV local"
-if src == "Neo4j":
-    uri, usr, pwd, db = (NEO4J_SETTINGS[key] for key in ("uri", "user", "password", "database"))
-    st.sidebar.caption("Connexion Neo4j sécurisée côté serveur.")
-    if st.sidebar.button("🔄 Recharger depuis Neo4j"): get_data.clear()
-    try:
-        data = get_data(src, uri, usr, pwd, db)
-    except Exception as e:
-        st.error(f"Connexion Neo4j impossible ({type(e).__name__}: {str(e)[:160]}). Vérifiez l'URI, les identifiants serveur et l'accès réseau à la base.")
-        st.stop()
-else:
-    data = get_data("CSV local")
+uri, usr, pwd, db = (NEO4J_SETTINGS[key] for key in ("uri", "user", "password", "database"))
+st.sidebar.caption("Connexion Neo4j sécurisée côté serveur.")
+if st.sidebar.button("🔄 Recharger depuis Neo4j"): get_data.clear()
+try:
+    data = get_data(uri, usr, pwd, db)
+except Exception as e:
+    st.error(f"Connexion Neo4j impossible ({type(e).__name__}: {str(e)[:160]}). Vérifiez l'URI, les identifiants serveur et l'accès réseau à la base.")
+    st.stop()
 st.sidebar.caption(f"Source active : **{data['source']}**")
 
 st.sidebar.subheader("Modèle de consommation")
@@ -168,11 +167,6 @@ with tabs[4]:
     c[4].metric("Inconfort", fr(t.discomfort), f"{t.discomfort-e.discomfort:+.1f}" if sel != "économique" else None, delta_color="inverse")
     r = res[sel].merge(legs[["leg_id","label"]], on="leg_id")
     table(r[["label","distance_nm","speed_kn","hours","fuel_t","co2_t","cost_eur","discomfort","max_hs_m","pelagos"]].rename(columns={"label":"étape","distance_nm":"nm","speed_kn":"v (kn)","hours":"h","fuel_t":"carburant (t)","co2_t":"CO₂ (t)","cost_eur":"coût (€)","discomfort":"inconfort","max_hs_m":"vague max (m)"}).round(1))
-    if data["source"] == "Neo4j" and not SERVER_NEO4J_CONFIGURED:
-        if st.button("💾 Enregistrer les 3 scénarios dans Neo4j (relations SETS)"):
-            try:
-                n = D.write_scenarios(uri, usr, pwd, db, res, P); get_data.clear(); st.success(f"{n} relations (Scenario)-[:SETS]->(Leg) écrites. Vérifiez avec : MATCH (sc:Scenario)-[x:SETS]->(l:Leg) RETURN sc.name, l.leg_id, x.speed_kn")
-            except Exception as ex: st.error(f"Écriture impossible : {ex}")
     cmp_ = tot.reset_index().rename(columns={"index":"scénario"}); cols = st.columns(4)
     for col, (y, ttl) in zip(cols, [("hours","Durée (h)"),("fuel_t","Carburant (t)"),("cost_eur","Coût (€)"),("discomfort","Inconfort")]):
         f = px.bar(cmp_, x="scénario", y=y, color="scénario", title=ttl); f.update_layout(showlegend=False, height=300, margin=dict(l=0, r=0, t=40, b=0), yaxis_title=None, xaxis_title=None)
@@ -217,26 +211,19 @@ with tabs[5]:
     st.caption("Équivalent de la variable duale de la contrainte d'horaire : plus l'étape est rapide, plus une heure de marge vaut cher.")
 
 # ---------------- 7 Graphe interactif ----------------
-GRAPH_QUERY = """MATCH (a)-[r]->(b) WHERE NOT a:WeatherObs AND NOT b:WeatherObs
-RETURN elementId(a) AS sid, labels(a)[0] AS stype, coalesce(a.name, a.leg_id) AS sname, type(r) AS rel,
-       elementId(b) AS tid, labels(b)[0] AS ttype, coalesce(b.name, b.leg_id) AS tname"""
-COLORS = {"Ship":"#5b3a9e","Route":"#e8742a","Leg":"#7fc6e8","Port":"#1fa3a3","WeatherZone":"#9a6b3a","Regulation":"#b79ad6","WeatherPoint":"#6bbf59","Scenario":"#e45c8f"}
+COLORS = {"Ship":"#5b3a9e","Route":"#e8742a","Leg":"#7fc6e8","Waypoint":"#d7a53c","Port":"#1fa3a3","WeatherZone":"#9a6b3a","Regulation":"#b79ad6","WeatherPoint":"#6bbf59","Scenario":"#e45c8f"}
 with tabs[6]:
     st.subheader("Graphe de connaissances interactif")
-    if data["source"] == "Neo4j":
-        st.success(f"Connecté à Neo4j : {fr(data['counts']['nœuds'],0)} nœuds, {fr(data['counts']['relations'],0)} relations")
-        lab = data["label_counts"].set_index("label").n.to_dict() if not data["label_counts"].empty else {}
-        rel = data["rel_counts"].set_index("type").n.to_dict() if not data["rel_counts"].empty else {}
-        chk = pd.DataFrame([("nœud", k, v, lab.get(k, 0)) for k, v in D.EXPECTED_NODES.items()] + [("relation", k, v, rel.get(k, 0)) for k, v in D.EXPECTED_RELS.items()], columns=["type", "élément", "attendu", "trouvé"])
-        chk["statut"] = np.where(chk.attendu == chk["trouvé"], "✅", "❌")
-        if (chk.statut == "✅").all():
-            st.success("Import complet : le graphe contient exactement ce qui est attendu.")
-        else:
-            st.warning("Des écarts existent : relancer l'import (voir NEO4J_GUIDE.md) ou vérifier les CSV copiés dans le dossier import.")
-        g = D.run_read(uri, usr, pwd, db, GRAPH_QUERY)
+    st.success(f"Connecté à Neo4j : {fr(data['counts']['nœuds'],0)} nœuds, {fr(data['counts']['relations'],0)} relations")
+    lab = data["label_counts"].set_index("label").n.to_dict() if not data["label_counts"].empty else {}
+    rel = data["rel_counts"].set_index("type").n.to_dict() if not data["rel_counts"].empty else {}
+    chk = pd.DataFrame([("nœud", k, v, lab.get(k, 0)) for k, v in D.EXPECTED_NODES.items()] + [("relation", k, v, rel.get(k, 0)) for k, v in D.EXPECTED_RELS.items()], columns=["type", "élément", "attendu", "trouvé"])
+    chk["statut"] = np.where(chk.attendu == chk["trouvé"], "✅", "❌")
+    if (chk.statut == "✅").all():
+        st.success("Import complet : le graphe contient exactement ce qui est attendu.")
     else:
-        g = D.graph_edges(data, res)
-        st.info("Graphe construit à partir des CSV intégrés au projet : le professeur n'a pas besoin d'un compte Neo4j.")
+        st.warning("Des écarts existent : réimporter les données avec le script Python et l'option --reset (voir NEO4J_GUIDE.md).")
+    g = data["graph"]
 
     if g.empty:
         st.warning("Le graphe est vide : vérifiez les données chargées.")
@@ -261,15 +248,6 @@ with tabs[6]:
             import streamlit.components.v1 as components
             components.html(html, height=670)
 
-    if data["source"] == "Neo4j":
-        with st.expander("Vérification de l'import et console Cypher (lecture seule)"):
-            st.markdown("Comparaison avec le script d'import :")
-            table(chk)
-            if not SERVER_NEO4J_CONFIGURED:
-                q = st.text_area("Requête", "MATCH (l:Leg)-[:CROSSES]->(z:WeatherZone)<-[:APPLIES_TO]-(g:Regulation)\nRETURN l.leg_id, collect(DISTINCT z.name) AS zones, collect(DISTINCT g.name) AS regles ORDER BY l.leg_id", height=110)
-                if st.button("▶ Exécuter"):
-                    try:
-                        out = D.run_read(uri, usr, pwd, db, q)
-                        table(out.astype(str)) if not out.empty else st.info("Aucun résultat.")
-                    except Exception as ex:
-                        st.error(f"Erreur Cypher : {ex}")
+    with st.expander("Vérification de l'import"):
+        st.markdown("Comparaison avec le script d'import :")
+        table(chk)

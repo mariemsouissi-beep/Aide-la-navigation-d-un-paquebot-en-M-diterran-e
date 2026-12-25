@@ -21,8 +21,8 @@ python load_to_neo4j.py --uri bolt://localhost:7687 --user neo4j --password VOTR
 ## 3. Vérifier
 Dans Neo4j Browser :
 ```
-MATCH (n) RETURN count(n);          // attendu : 1223
-MATCH ()-[r]->() RETURN count(r);   // attendu : 1283
+MATCH (n) RETURN count(n);          // attendu : 1287
+MATCH ()-[r]->() RETURN count(r);   // attendu : 1347
 CALL db.schema.visualization();     // schéma du graphe
 ```
 
@@ -32,8 +32,9 @@ cd dashboard
 pip install -r requirements.txt
 streamlit run app.py
 ```
-En local, le dashboard lit les CSV si les paramètres Neo4j ne sont pas configurés. Pour le connecter automatiquement à Neo4j, configurer `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD` et `NEO4J_DATABASE` dans `dashboard/.streamlit/secrets.toml`.
+Le dashboard utilise exclusivement Neo4j. En local, configurer `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD` et `NEO4J_DATABASE` dans `dashboard/.streamlit/secrets.toml`.
 Pour un dashboard public, configurer les mêmes paramètres dans les **Secrets** de l'hébergeur Streamlit. Ne jamais enregistrer ces secrets dans le dépôt. Si les paramètres sont présents, le dashboard ouvre directement Neo4j et ne demande aucun identifiant au visiteur. Utiliser une base accessible depuis l'hébergeur et un compte en lecture seule.
+Après ajout des points de trace `Waypoint`, réimporter la base avec le script Python et `--reset` pour obtenir 1287 nœuds et 1347 relations.
 Pour obtenir l'URL : déployer `dashboard/app.py` sur Streamlit Community Cloud, choisir une visibilité publique et ajouter ces valeurs dans les paramètres **Secrets** du déploiement :
 ```toml
 NEO4J_URI = "neo4j+s://<instance>.databases.neo4j.io"
@@ -41,9 +42,8 @@ NEO4J_USER = "dashboard_reader"
 NEO4J_PASSWORD = "<mot-de-passe-du-compte-lecture-seule>"
 NEO4J_DATABASE = "neo4j"
 ```
-- Onglet **7 · Graphe interactif** : le graphe est lu directement dans Neo4j lorsque la source est Neo4j (filtrer par type, centrer sur un nœud). En mode public configuré par secrets, la console Cypher et l'écriture des scénarios sont désactivées.
+- Onglet **7 · Graphe interactif** : le graphe est lu directement dans Neo4j (filtrer par type, centrer sur un nœud).
 - Onglet **4** : contraintes par étape calculées par la requête Cypher dans Neo4j.
-- Onglet **5** en local : bouton **Enregistrer les scénarios dans Neo4j** (écrit `(Scenario)-[:SETS]->(Leg)`).
 
 ## 5. Erreurs fréquentes
 | Message | Cause / solution |

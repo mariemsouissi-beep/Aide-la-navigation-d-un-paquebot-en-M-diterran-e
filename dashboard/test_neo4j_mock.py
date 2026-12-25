@@ -1,7 +1,9 @@
 """Teste le chemin Neo4j du tableau de bord avec un FAUX serveur (reponses fabriquees a partir des CSV).
 Il verifie la compatibilite des colonnes/types, pas la syntaxe Cypher (qui ne peut etre validee que par un vrai Neo4j)."""
 import os, pandas as pd, numpy as np, neo4j, data as D
-CSV = lambda n: pd.read_csv(D.ROOT/f"{n}.csv")
+from pathlib import Path
+DATA = Path(__file__).resolve().parent.parent / "data"
+CSV = lambda n: pd.read_csv(DATA/f"{n}.csv")
 def py(df): return [{k: (None if (isinstance(v, float) and np.isnan(v)) else (v.item() if hasattr(v, "item") else v)) for k, v in r.items()} for r in df.to_dict("records")]
 class Rec(dict):
     def data(self): return dict(self)
@@ -17,6 +19,10 @@ def serve(c):
             if lab == "Port":
                 for r in rows: r["pilotage_compulsory"] = r["pilotage_compulsory"] == "Yes"
             return Res(Rec(p=r) for r in rows)
+    if "w.seq AS seq" in c and "HAS_WAYPOINT" in c:
+        return Res(Rec(r) for r in py(CSV("leg_waypoints")))
+    if "elementId(a) AS sid" in c:
+        return Res([Rec(sid=1, stype="Ship", sname="MSC World", rel="OPERATES", tid=2, ttype="Route", tname="Route 7 nuits")])
     if "RETURN l.leg_id AS leg_id, l.seq AS seq" in c:
         l = CSV("legs").merge(CSV("leg_weather_base")[["leg_id","mean_hs_m","max_hs_m","discomfort_sum_hs2","hours_above_2_5m"]], on="leg_id")
         for k in ["departure_local","arrival_local"]: l[k] = l[k].str.replace(" ", "T")
@@ -28,8 +34,8 @@ def serve(c):
     if "labels(n) AS label" in c:
         return Res(Rec(label=k, n=v) for k, v in D.EXPECTED_NODES.items())
     if "type(r) AS type" in c: return Res(Rec(type=k, n=v) for k, v in D.EXPECTED_RELS.items())
-    if "count(n) AS c" in c: return Res([Rec(c=1223)])
-    if "count(r) AS c" in c: return Res([Rec(c=1283)])
+    if "count(n) AS c" in c: return Res([Rec(c=1287)])
+    if "count(r) AS c" in c: return Res([Rec(c=1347)])
     if "collect(DISTINCT z.name) AS zones" in c:
         cz = CSV("leg_crosses_zone").merge(CSV("zones")[["zone_id","name"]], on="zone_id"); rg = CSV("regulations")
         out = []

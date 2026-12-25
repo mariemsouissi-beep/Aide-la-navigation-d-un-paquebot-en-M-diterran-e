@@ -27,7 +27,7 @@
 - Météo des points **Marseille** et **Civitavecchia** (maille terre : décaler vers 43,20 N / 5,30 E et 42,05 N / 11,65 E).
 - Une semaine de **mer agitée** (ex. 1–7 déc. 2025) : la semaine actuelle est calme (vagues max 1,5 m), les scénarios sont presque identiques.
 - Confirmer le circuit et la date sur le site MSC ; tirant d'eau réel du navire.
-- Tableau de bord Streamlit.
+- Déployer le tableau de bord Streamlit et configurer l'accès Neo4j dans les Secrets de l'hébergeur.
 
 ## Connexion Neo4j
 Voir **NEO4J_GUIDE.md** (installation, import par script Cypher ou par `scripts/load_to_neo4j.py`, vérification, erreurs fréquentes).
@@ -38,12 +38,12 @@ cd dashboard
 pip install -r requirements.txt
 streamlit run app.py
 ```
-- Le tableau de bord sélectionne automatiquement Neo4j lorsque les paramètres secrets sont configurés ; sinon, il utilise les CSV (`data/`) pour le développement local.
+- Le tableau de bord utilise exclusivement Neo4j ; configurez les paramètres secrets avant de le lancer. Les CSV du projet servent à importer ou reconstruire la base, pas de source de secours dans l'application.
 - 7 onglets : navire et ports, étapes et distances (modifiables), circuit et météo, contraintes et alertes, scénarios, sensibilité, graphe interactif.
 - Tous les paramètres du modèle (charge hôtelière, k, prix, tolérances horaires, vitesse Pelagos, marge de profondeur) sont réglables à gauche.
 - Pour obtenir une URL à partager, déployez `dashboard/app.py` sur Streamlit Community Cloud en choisissant une visibilité publique. Configurez `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD` et `NEO4J_DATABASE` dans les **Secrets** du déploiement, jamais dans le dépôt. L'application se connectera alors à Neo4j par défaut, sans afficher de formulaire d'identifiants aux visiteurs ; une panne de connexion est signalée au lieu d'afficher un graphe CSV.
 - Utilisez une base accessible depuis l'hébergeur (par exemple Neo4j Aura) et un compte Neo4j en lecture seule. Les visiteurs voient le graphe Neo4j sans avoir de compte Neo4j eux-mêmes.
-- Tests : mode CSV et mode Neo4j simulé vérifiés (`dashboard/test_app.py`, `dashboard/test_neo4j_mock.py`). Le test simulé ne remplace pas une vérification de connexion à une base distante.
+- Tests : configuration manquante et mode Neo4j simulé vérifiés (`dashboard/test_app.py`, `dashboard/test_neo4j_mock.py`). Le test simulé ne remplace pas une vérification de connexion à une base distante.
 
 ## Point d'attention sur les distances
 `searoute` donne 222 nm pour Marseille → Gênes alors que la ligne droite fait 167 nm (×1,33) : le détour est probablement surestimé. Cette distance fixe la vitesse minimale requise (15,8 kn contre ≈ 13,6 kn pour 190 nm) ; à vérifier, et modifiable dans l'onglet « Étapes & distances ».
