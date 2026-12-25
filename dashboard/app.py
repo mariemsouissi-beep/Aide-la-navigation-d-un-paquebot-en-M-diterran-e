@@ -60,6 +60,8 @@ except Exception as e:
 if "graph" not in data:
     st.error("Le module Neo4j chargé ne renvoie pas le graphe. Vérifiez que dashboard/app.py et dashboard/data.py sont déployés depuis le même commit, puis redémarrez l'application.")
     st.stop()
+if not {"leg_id", "seq", "lat", "lon"}.issubset(data["waypoints"].columns):
+    data["waypoints"] = pd.DataFrame(columns=["leg_id", "seq", "lat", "lon"])
 st.sidebar.caption(f"Source active : **{data['source']}**")
 
 st.sidebar.subheader("Modèle de consommation")

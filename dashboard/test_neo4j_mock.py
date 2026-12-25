@@ -102,7 +102,16 @@ assert any("Source active : **Neo4j**" in c.value for c in at.sidebar.caption)
 assert not any("Enregistrer" in b.label for b in at.button)
 
 EMPTY_WAYPOINTS = True
+current_loader = D.load_neo4j
+def legacy_waypoint_loader(uri, user, pwd, database=None):
+    result = current_loader(uri, user, pwd, database)
+    result["waypoints"] = pd.DataFrame()
+    return result
+D.load_neo4j = legacy_waypoint_loader
 reload_button = next(b for b in at.sidebar.button if "Recharger depuis Neo4j" in b.label)
-at = reload_button.click().run()
+try:
+    at = reload_button.click().run()
+finally:
+    D.load_neo4j = current_loader
 assert not at.exception
 assert any("points de tracé ne sont pas encore importés" in w.value for w in at.warning)
