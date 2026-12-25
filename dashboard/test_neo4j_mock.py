@@ -11,6 +11,7 @@ class Res(list):
     def single(self): return self[0]
     def consume(self): return None
 LOG = []
+EMPTY_WAYPOINTS = False
 def serve(c):
     LOG.append(c)
     for lab, f in [("Ship","ships"),("Port","ports"),("WeatherZone","zones"),("Regulation","regulations"),("WeatherPoint","weather_points")]:
@@ -20,7 +21,7 @@ def serve(c):
                 for r in rows: r["pilotage_compulsory"] = r["pilotage_compulsory"] == "Yes"
             return Res(Rec(p=r) for r in rows)
     if "w.seq AS seq" in c and "HAS_WAYPOINT" in c:
-        return Res(Rec(r) for r in py(CSV("leg_waypoints")))
+        return Res([]) if EMPTY_WAYPOINTS else Res(Rec(r) for r in py(CSV("leg_waypoints")))
     if "elementId(a) AS sid" in c:
         return Res([Rec(sid=1, stype="Ship", sname="MSC World", rel="OPERATES", tid=2, ttype="Route", tname="Route 7 nuits")])
     if "RETURN l.leg_id AS leg_id, l.seq AS seq" in c:
@@ -32,10 +33,13 @@ def serve(c):
         w = CSV("weather_hourly"); w["time_utc"] = w.time_utc + ":00Z"; return Res(Rec(r) for r in py(w[["point_id","time_utc","hs_m","period_s","swell_m","windwave_m","current_kmh"]]))
     if "ALTERNATE_PORT]->(b:Port)" in c: return Res(Rec(r) for r in py(CSV("alternate_ports")))
     if "labels(n) AS label" in c:
-        return Res(Rec(label=k, n=v) for k, v in D.EXPECTED_NODES.items())
-    if "type(r) AS type" in c: return Res(Rec(type=k, n=v) for k, v in D.EXPECTED_RELS.items())
-    if "count(n) AS c" in c: return Res([Rec(c=1287)])
-    if "count(r) AS c" in c: return Res([Rec(c=1347)])
+        counts = {k: v for k, v in D.EXPECTED_NODES.items() if not EMPTY_WAYPOINTS or k != "Waypoint"}
+        return Res(Rec(label=k, n=v) for k, v in counts.items())
+    if "type(r) AS type" in c:
+        counts = {k: v for k, v in D.EXPECTED_RELS.items() if not EMPTY_WAYPOINTS or k != "HAS_WAYPOINT"}
+        return Res(Rec(type=k, n=v) for k, v in counts.items())
+    if "count(n) AS c" in c: return Res([Rec(c=1223 if EMPTY_WAYPOINTS else 1287)])
+    if "count(r) AS c" in c: return Res([Rec(c=1283 if EMPTY_WAYPOINTS else 1347)])
     if "collect(DISTINCT z.name) AS zones" in c:
         cz = CSV("leg_crosses_zone").merge(CSV("zones")[["zone_id","name"]], on="zone_id"); rg = CSV("regulations")
         out = []
@@ -96,3 +100,9 @@ assert not at.sidebar.radio
 assert not at.sidebar.text_input
 assert any("Source active : **Neo4j**" in c.value for c in at.sidebar.caption)
 assert not any("Enregistrer" in b.label for b in at.button)
+
+EMPTY_WAYPOINTS = True
+reload_button = next(b for b in at.sidebar.button if "Recharger depuis Neo4j" in b.label)
+at = reload_button.click().run()
+assert not at.exception
+assert any("points de tracé ne sont pas encore importés" in w.value for w in at.warning)

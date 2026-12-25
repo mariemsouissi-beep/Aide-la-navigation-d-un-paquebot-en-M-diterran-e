@@ -20,6 +20,8 @@ def load_neo4j(uri, user, pwd, database=None):
                    l.discomfort_sum_hs2 AS discomfort_sum_hs2, l.hours_above_2_5m AS hours_above_2_5m ORDER BY seq""")
         waypoints = q(s, """MATCH (l:Leg)-[:HAS_WAYPOINT]->(w:Waypoint)
             RETURN l.leg_id AS leg_id, w.seq AS seq, w.lat AS lat, w.lon AS lon ORDER BY leg_id, seq""")
+        if waypoints.empty:
+            waypoints = pd.DataFrame(columns=["leg_id", "seq", "lat", "lon"])
         graph = q(s, """MATCH (a)-[r]->(b) WHERE NOT a:WeatherObs AND NOT b:WeatherObs
             RETURN elementId(a) AS sid, labels(a)[0] AS stype, coalesce(a.name, a.leg_id, a.waypoint_id) AS sname,
                    type(r) AS rel, elementId(b) AS tid, labels(b)[0] AS ttype,

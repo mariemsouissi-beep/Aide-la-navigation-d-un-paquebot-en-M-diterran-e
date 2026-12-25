@@ -120,6 +120,8 @@ tot = pd.DataFrame({s: M.totals(r) for s, r in res.items()}).T
 # ---------------- 3 Circuit & météo ----------------
 with tabs[2]:
     wp = data["waypoints"]; fig = go.Figure()
+    if wp.empty:
+        st.warning("Les points de tracé ne sont pas encore importés dans Neo4j. Réimportez la base avec le script Python et l'option --reset.")
     for _, l in legs.iterrows():
         w = wp[wp.leg_id == l.leg_id].sort_values("seq"); hs = l.max_hs_m
         fig.add_trace(go.Scattergeo(lon=w.lon, lat=w.lat, mode="lines", line=dict(width=4, color=px.colors.sample_colorscale("YlOrRd", [min(hs/3, 1)])[0]),
