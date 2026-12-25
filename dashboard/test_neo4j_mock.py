@@ -56,18 +56,6 @@ class Drv:
 neo4j.GraphDatabase.driver = staticmethod(lambda uri, auth=None: Drv())
 
 from streamlit.testing.v1 import AppTest
-at = AppTest.from_file("app.py", default_timeout=120).run()
-at.sidebar.radio[0].set_value("Neo4j").run()
-print("exceptions:", [e.value for e in at.exception]); print("sidebar errors:", [e.value for e in at.sidebar.error])
-print("source:", [c.value for c in at.sidebar.caption][:1]); print("success:", [s.value[:80] for s in at.success])
-print("metrics:", len(at.metric), "dataframes:", len(at.dataframe))
-# bouton d'ecriture
-btn = [b for b in at.button if "Enregistrer" in b.label]
-print("bouton ecriture present:", bool(btn))
-if btn: btn[0].click().run(); print("apres ecriture:", [s.value[:70] for s in at.success][-1:], [e.value for e in at.error]); print([l for l in LOG if isinstance(l, tuple)][-1:])
-
-print("graphe - exceptions:", [e.value for e in at.exception], "| legendes:", [c.value[:50] for c in at.caption if "relations" in c.value])
-
 secret_names = ("NEO4J_URI", "NEO4J_USER", "NEO4J_PASSWORD", "NEO4J_DATABASE")
 old_values = {name: os.environ.get(name) for name in secret_names}
 os.environ.update({
@@ -77,15 +65,18 @@ os.environ.update({
     "NEO4J_DATABASE": "neo4j",
 })
 try:
-    public_at = AppTest.from_file("app.py", default_timeout=120).run()
+    at = AppTest.from_file("app.py", default_timeout=120).run()
 finally:
     for name, value in old_values.items():
         if value is None: os.environ.pop(name, None)
         else: os.environ[name] = value
 
-assert not public_at.exception
-assert public_at.sidebar.radio[0].value == "Neo4j"
-assert not public_at.sidebar.text_input
-assert not any("Enregistrer" in b.label for b in public_at.button)
-assert any("Connexion Neo4j sécurisée côté serveur." in c.value for c in public_at.sidebar.caption)
-print("mode public Neo4j - exceptions:", [e.value for e in public_at.exception], "| champs identifiants:", len(public_at.sidebar.text_input))
+print("exceptions:", [e.value for e in at.exception]); print("sidebar errors:", [e.value for e in at.sidebar.error])
+print("source:", [c.value for c in at.sidebar.caption][:1]); print("success:", [s.value[:80] for s in at.success])
+print("metrics:", len(at.metric), "dataframes:", len(at.dataframe))
+print("graphe - exceptions:", [e.value for e in at.exception], "| legendes:", [c.value[:50] for c in at.caption if "relations" in c.value])
+assert not at.exception
+assert not at.sidebar.radio
+assert not at.sidebar.text_input
+assert any("Source active : **Neo4j**" in c.value for c in at.sidebar.caption)
+assert not any("Enregistrer" in b.label for b in at.button)

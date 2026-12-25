@@ -32,8 +32,8 @@ cd dashboard
 pip install -r requirements.txt
 streamlit run app.py
 ```
-En local, sélectionner **Source des données → Neo4j**, puis saisir URI, utilisateur et mot de passe.
-Pour un dashboard public, configurer `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD` et `NEO4J_DATABASE` dans les **Secrets** de l'hébergeur Streamlit (ou comme variables d'environnement côté serveur). Ne jamais enregistrer ces secrets dans le dépôt. Si les paramètres serveur sont présents, le dashboard ouvre directement Neo4j et ne demande aucun identifiant au visiteur. Utiliser une base accessible depuis l'hébergeur et un compte en lecture seule.
+En local, le dashboard lit les CSV si les paramètres Neo4j ne sont pas configurés. Pour le connecter automatiquement à Neo4j, configurer `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD` et `NEO4J_DATABASE` dans `dashboard/.streamlit/secrets.toml`.
+Pour un dashboard public, configurer les mêmes paramètres dans les **Secrets** de l'hébergeur Streamlit. Ne jamais enregistrer ces secrets dans le dépôt. Si les paramètres sont présents, le dashboard ouvre directement Neo4j et ne demande aucun identifiant au visiteur. Utiliser une base accessible depuis l'hébergeur et un compte en lecture seule.
 Pour obtenir l'URL : déployer `dashboard/app.py` sur Streamlit Community Cloud, choisir une visibilité publique et ajouter ces valeurs dans les paramètres **Secrets** du déploiement :
 ```toml
 NEO4J_URI = "neo4j+s://<instance>.databases.neo4j.io"

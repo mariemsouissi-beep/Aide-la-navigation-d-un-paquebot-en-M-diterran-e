@@ -41,16 +41,10 @@ def get_data(kind, uri="", usr="", pwd="", db=""):
     return D.load_neo4j(uri, usr, pwd, db or None) if kind == "Neo4j" else D.load_csv()
 
 st.sidebar.title("🚢 Paramètres")
-src = st.sidebar.radio("Source des données", ["CSV local", "Neo4j"], index=1 if SERVER_NEO4J_CONFIGURED else 0, help="En déploiement public, les identifiants Neo4j sont configurés côté serveur : les visiteurs n'ont pas besoin de compte Neo4j.")
+src = "Neo4j" if SERVER_NEO4J_CONFIGURED else "CSV local"
 if src == "Neo4j":
-    if SERVER_NEO4J_CONFIGURED:
-        uri, usr, pwd, db = (NEO4J_SETTINGS[key] for key in ("uri", "user", "password", "database"))
-        st.sidebar.caption("Connexion Neo4j sécurisée côté serveur.")
-    else:
-        uri = st.sidebar.text_input("URI", "bolt://localhost:7687")
-        usr = st.sidebar.text_input("Utilisateur", "neo4j")
-        pwd = st.sidebar.text_input("Mot de passe", "", type="password")
-        db = st.sidebar.text_input("Base (vide = défaut)", "")
+    uri, usr, pwd, db = (NEO4J_SETTINGS[key] for key in ("uri", "user", "password", "database"))
+    st.sidebar.caption("Connexion Neo4j sécurisée côté serveur.")
     if st.sidebar.button("🔄 Recharger depuis Neo4j"): get_data.clear()
     try:
         data = get_data(src, uri, usr, pwd, db)

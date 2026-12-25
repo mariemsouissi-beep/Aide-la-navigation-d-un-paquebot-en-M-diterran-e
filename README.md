@@ -38,7 +38,7 @@ cd dashboard
 pip install -r requirements.txt
 streamlit run app.py
 ```
-- En local, le tableau de bord lit les CSV (`data/`) par défaut ; choisir **Neo4j** dans la barre latérale pour lire le graphe importé avec `neo4j/import_neo4j.cypher`.
+- Le tableau de bord sélectionne automatiquement Neo4j lorsque les paramètres secrets sont configurés ; sinon, il utilise les CSV (`data/`) pour le développement local.
 - 7 onglets : navire et ports, étapes et distances (modifiables), circuit et météo, contraintes et alertes, scénarios, sensibilité, graphe interactif.
 - Tous les paramètres du modèle (charge hôtelière, k, prix, tolérances horaires, vitesse Pelagos, marge de profondeur) sont réglables à gauche.
 - Pour obtenir une URL à partager, déployez `dashboard/app.py` sur Streamlit Community Cloud en choisissant une visibilité publique. Configurez `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD` et `NEO4J_DATABASE` dans les **Secrets** du déploiement, jamais dans le dépôt. L'application se connectera alors à Neo4j par défaut, sans afficher de formulaire d'identifiants aux visiteurs ; une panne de connexion est signalée au lieu d'afficher un graphe CSV.
