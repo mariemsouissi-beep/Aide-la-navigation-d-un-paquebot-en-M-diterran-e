@@ -1,0 +1,2 @@
+ship_id,name,operator,class,gross_tonnage,loa_m,beam_m,height_m,max_speed_kn,service_speed_kn,passengers_max,crew,cabins,draft_m,fuel_type,hotel_load_t_per_h,k_cubic,co2_t_per_t_fuel,source_reel,hypotheses
+MSC-WORLD,MSC World (navire type),MSC Cruises,World,215863,333,47,77,23,20,6762,2138,2626,8.8,LNG (dual-fuel),3.5,0.000875,2.75,"Fiche MSC (capture d'ecran): passagers, equipage, cabines, vitesse max, dimensions, tonnage","draft_m, hotel_load_t_per_h, k_cubic (repris du poster Rana B.), co2_t_per_t_fuel (facteur OMI LNG), vitesse de service"

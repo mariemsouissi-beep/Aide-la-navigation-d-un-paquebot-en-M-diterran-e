@@ -1,0 +1,4 @@
+scenario,distance_nm,hours,fuel_t,co2_t,cost_eur,discomfort_hs2h,max_hs_m
+confortable,1603.7,98.2,738.5,2030.9,716370.3,27.3,1.1
+economique,1603.7,98.7,737.8,2028.9,715659.7,27.8,1.1
+rapide,1603.7,87.2,795.4,2187.2,771496.8,24.3,1.1

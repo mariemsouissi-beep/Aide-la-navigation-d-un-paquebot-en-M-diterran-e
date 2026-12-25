@@ -1,0 +1,16 @@
+scenario,leg_id,distance_nm,speed_kn,hours,fuel_t,co2_t,cost_eur,discomfort_hs2h,max_hs_m,pelagos_check
+economique,L1_FRMRS_ITGOA,221.5,15.0,14.8,95.3,262.1,92432.0,1.41,0.48,OK (reste 16.8 kn hors zone)
+economique,L2_ITGOA_ITCVV,190.0,12.5,15.2,79.2,217.7,76801.0,0.47,0.6,OK (reste 12.1 kn hors zone)
+economique,L3_ITCVV_ITMSN,312.5,17.5,17.9,146.2,402.2,141853.0,1.4,0.42,n/a
+economique,L4_ITMSN_ESBCN,689.3,18.5,37.3,336.8,926.3,326727.0,10.72,0.98,n/a
+economique,L5_ESBCN_FRMRS,190.4,14.0,13.6,80.3,220.7,77846.0,13.81,1.1,n/a
+rapide,L1_FRMRS_ITGOA,221.5,18.0,12.3,105.9,291.1,102689.0,1.17,0.48,IMPOSSIBLE (31.8 kn requis hors zone)
+rapide,L2_ITGOA_ITCVV,190.0,14.5,13.1,80.8,222.2,78392.0,0.4,0.6,OK (reste 14.7 kn hors zone)
+rapide,L3_ITCVV_ITMSN,312.5,20.5,15.2,168.3,462.7,163218.0,1.19,0.42,n/a
+rapide,L4_ITMSN_ESBCN,689.3,19.5,35.3,353.1,970.9,342472.0,10.17,0.98,n/a
+rapide,L5_ESBCN_FRMRS,190.4,17.0,11.2,87.3,240.2,84727.0,11.38,1.1,n/a
+confortable,L1_FRMRS_ITGOA,221.5,15.0,14.8,95.3,262.1,92432.0,1.41,0.48,OK (reste 16.8 kn hors zone)
+confortable,L2_ITGOA_ITCVV,190.0,12.5,15.2,79.2,217.7,76801.0,0.47,0.6,OK (reste 12.1 kn hors zone)
+confortable,L3_ITCVV_ITMSN,312.5,17.5,17.9,146.2,402.2,141853.0,1.4,0.42,n/a
+confortable,L4_ITMSN_ESBCN,689.3,18.5,37.3,336.8,926.3,326727.0,10.72,0.98,n/a
+confortable,L5_ESBCN_FRMRS,190.4,14.5,13.1,81.0,222.7,78557.0,13.34,1.1,n/a

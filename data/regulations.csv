@@ -1,0 +1,11 @@
+reg_id,name,authority,level,description,param,value,applies_to
+R_MARPOL_VI_GLOBAL,MARPOL Annexe VI - soufre mondial,IMO,international,"Soufre <= 0,50 % m/m hors ECA (depuis 2020)",sulphur_max_pct,0.5,global
+R_MED_ECA,Zone ECA Mediterranee (SOx),IMO,international,"Soufre <= 0,10 % m/m en Mediterranee depuis le 1er mai 2025",sulphur_max_pct,0.1,Z_MED
+R_EU_ETS,EU ETS maritime - entre ports UE,UE,regional,100 % des emissions de CO2 entre deux ports de l'UE (2026),ets_share_pct,100.0,Z_MED
+R_EU_ETS_NONEU,EU ETS maritime - port hors UE,UE,regional,50 % des emissions pour les etapes vers/depuis un port hors UE,ets_share_pct,50.0,Z_MED
+R_FUELEU,FuelEU Maritime,UE,regional,"Reduction d'intensite GES : -2 % (2025), -6 % (2030)",ghg_intensity_cut_pct_2025,2.0,Z_MED
+R_SHORE_POWER,Branchement electrique a quai (UE),UE,regional,Navires a passagers > 5000 GT: branchement a quai dans les ports TEN-T a partir de 2030,year,2030.0,ports
+R_PELAGOS,Sanctuaire Pelagos - vitesse reduite,Accord Pelagos,regional,Vitesse reduite recommandee (valeur 14 kn = HYPOTHESE de modelisation),speed_max_kn,14.0,Z_PEL
+R_COLREG,COLREG,IMO,international,Reglement international pour prevenir les abordages,n/a,0.0,global
+R_SOLAS,SOLAS,IMO,international,Securite de la vie humaine en mer,n/a,0.0,global
+R_PORT_SPEED,Vitesse en approche portuaire (hypothese),Autorites portuaires,local,Vitesse limitee en approche des ports (10 kn = HYPOTHESE),speed_max_kn,10.0,ports

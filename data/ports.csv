@@ -1,0 +1,10 @@
+unlocode,name,role,country,lat,lon,channel_depth_m,cargo_pier_depth_m,harbor_size,shelter,pilotage_compulsory,wpi_number,depth_ref_m,source
+ITLIV,Livorno,alternate,Italy,43.542,10.29,12.5,4.9,Large,Good,Yes,39590,12.5,NGA World Port Index (Pub 150)
+ITNAP,Naples,alternate,Italy,40.833,14.275,14.0,9.4,Large,Excellent,Yes,39960,14.0,NGA World Port Index (Pub 150)
+ITPMO,Palermo,alternate,Italy,38.119,13.38,23.2,14.0,Small,Excellent,Yes,40130,23.2,NGA World Port Index (Pub 150)
+ESPMI,Palma de Mallorca,alternate,Spain,39.566667,2.633333,9.4,18.6,Medium,Fair,Yes,38630,18.6,NGA World Port Index (Pub 150)
+ESBCN,Barcelona,circuit,Spain,41.35,2.166667,9.4,15.5,Large,Good,Yes,38550,15.5,NGA World Port Index (Pub 150)
+ITCVV,Civitavecchia,circuit,Italy,42.102,11.771,12.5,9.4,Large,Fair,Yes,39810,12.5,NGA World Port Index (Pub 150)
+ITGOA,Genoa,circuit,Italy,44.398,8.922,15.5,14.0,Large,Excellent,Yes,39470,15.5,NGA World Port Index (Pub 150)
+FRMRS,Marseille,circuit,France,43.316667,5.366667,12.5,15.5,Small,Excellent,Yes,38810,15.5,NGA World Port Index (Pub 150)
+ITMSN,Messina,circuit,Italy,38.2,15.566667,23.2,7.9,Large,Excellent,Yes,40100,23.2,NGA World Port Index (Pub 150)

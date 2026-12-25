@@ -1,0 +1,10 @@
+point_id,name,role,nearest_port,zone_id,lat,lon,has_waves,has_current
+0,Marseille (maille marine),port,FRMRS,Z_GOL,43.375,5.3750153,False,False
+1,Genes,port,ITGOA,Z_LIG,44.458336,8.9583435,True,False
+2,Civitavecchia (maille marine),port,ITCVV,Z_TYR,42.208336,11.875015,False,False
+3,Messine,port,ITMSN,Z_ION,38.208336,15.625015,True,False
+4,Barcelone,port,ESBCN,Z_BAL,41.375,2.2083435,True,False
+5,Golfe du Lion (large),offshore,,Z_GOL,42.541664,4.4583435,True,True
+6,Mer Tyrrhenienne (large),offshore,,Z_TYR,39.541664,13.4583435,True,True
+7,Ouest Sardaigne (large),offshore,,Z_SAR,39.041664,7.9583435,True,True
+8,Canal de Sicile (large),offshore,,Z_SIC,37.041664,12.4583435,True,True
