@@ -1,6 +1,6 @@
 """Tableau de bord d'aide a la navigation - MSC World (Neo4j + recherche operationnelle).
 Lancer :  pip install -r requirements.txt  puis  streamlit run app.py"""
-import os, numpy as np, pandas as pd, plotly.graph_objects as go, plotly.express as px, streamlit as st
+import importlib, os, numpy as np, pandas as pd, plotly.graph_objects as go, plotly.express as px, streamlit as st
 from streamlit.errors import StreamlitSecretNotFoundError
 import data as D, model as M
 
@@ -51,13 +51,14 @@ if st.sidebar.button("🔄 Recharger depuis Neo4j"): get_data.clear()
 try:
     data = get_data(uri, usr, pwd, db, NEO4J_CACHE_VERSION)
     if "graph" not in data:
+        importlib.reload(D)
         get_data.clear()
         data = get_data(uri, usr, pwd, db, NEO4J_CACHE_VERSION)
 except Exception as e:
     st.error(f"Connexion Neo4j impossible ({type(e).__name__}: {str(e)[:160]}). Vérifiez l'URI, les identifiants serveur et l'accès réseau à la base.")
     st.stop()
 if "graph" not in data:
-    st.error("La réponse Neo4j est obsolète et ne contient pas le graphe. Redémarrez l'application et vérifiez son déploiement.")
+    st.error("Le module Neo4j chargé ne renvoie pas le graphe. Vérifiez que dashboard/app.py et dashboard/data.py sont déployés depuis le même commit, puis redémarrez l'application.")
     st.stop()
 st.sidebar.caption(f"Source active : **{data['source']}**")
 

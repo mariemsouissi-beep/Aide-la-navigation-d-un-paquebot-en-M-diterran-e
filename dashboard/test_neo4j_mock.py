@@ -70,9 +70,18 @@ os.environ.update({
     "NEO4J_PASSWORD": "mock-password",
     "NEO4J_DATABASE": "neo4j",
 })
+load_neo4j = D.load_neo4j
+stale_loader_calls = []
+def stale_loader(uri, user, pwd, database=None):
+    result = load_neo4j(uri, user, pwd, database)
+    result.pop("graph")
+    stale_loader_calls.append(True)
+    return result
+D.load_neo4j = stale_loader
 try:
     at = AppTest.from_file("app.py", default_timeout=120).run()
 finally:
+    D.load_neo4j = load_neo4j
     for name, value in old_values.items():
         if value is None: os.environ.pop(name, None)
         else: os.environ[name] = value
@@ -82,6 +91,7 @@ print("source:", [c.value for c in at.sidebar.caption][:1]); print("success:", [
 print("metrics:", len(at.metric), "dataframes:", len(at.dataframe))
 print("graphe - exceptions:", [e.value for e in at.exception], "| legendes:", [c.value[:50] for c in at.caption if "relations" in c.value])
 assert not at.exception
+assert stale_loader_calls
 assert not at.sidebar.radio
 assert not at.sidebar.text_input
 assert any("Source active : **Neo4j**" in c.value for c in at.sidebar.caption)
