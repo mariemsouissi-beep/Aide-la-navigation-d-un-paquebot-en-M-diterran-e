@@ -1,9 +1,9 @@
 """Charge les CSV de data/ dans Neo4j avec le driver Python (alternative a LOAD CSV : pas besoin du dossier import,
 fonctionne aussi avec Neo4j Aura).
 Usage :  pip install neo4j pandas
-         python load_to_neo4j.py --uri bolt://localhost:7687 --user neo4j --password MOT_DE_PASSE [--database neo4j] [--reset]
+         python load_to_neo4j.py --uri bolt://localhost:7687 --user neo4j [--database neo4j] [--reset]
          (Aura : --uri neo4j+s://xxxx.databases.neo4j.io)"""
-import argparse, json
+import argparse, getpass, json
 from pathlib import Path
 import pandas as pd
 from neo4j import GraphDatabase
@@ -14,8 +14,9 @@ def rows(name, batch=None):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--uri", default="bolt://localhost:7687"); ap.add_argument("--user", default="neo4j")
-    ap.add_argument("--password", required=True); ap.add_argument("--database", default=None); ap.add_argument("--reset", action="store_true", help="supprime tout le graphe avant l'import")
-    a = ap.parse_args(); drv = GraphDatabase.driver(a.uri, auth=(a.user, a.password)); drv.verify_connectivity()
+    ap.add_argument("--password"); ap.add_argument("--database", default=None); ap.add_argument("--reset", action="store_true", help="supprime tout le graphe avant l'import")
+    a = ap.parse_args(); password = a.password if a.password is not None else getpass.getpass("Mot de passe Neo4j : ")
+    drv = GraphDatabase.driver(a.uri, auth=(a.user, password)); drv.verify_connectivity()
     def run(s, cypher, **kw): s.run(cypher, **kw).consume()
     def bulk(s, name, cypher, conv=None, batch=500):
         data = rows(name)

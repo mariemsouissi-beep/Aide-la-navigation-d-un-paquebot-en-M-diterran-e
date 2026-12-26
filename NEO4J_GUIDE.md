@@ -14,9 +14,9 @@
 ```
 cd scripts
 pip install neo4j pandas
-python load_to_neo4j.py --uri bolt://localhost:7687 --user neo4j --password VOTRE_MOT_DE_PASSE --reset
+python load_to_neo4j.py --uri bolt://localhost:7687 --user neo4j --reset
 ```
-`--reset` vide d'abord le graphe (évite les doublons d'observations météo).
+Le script demande le mot de passe sans l'afficher. Pour Aura, remplacez l'URI par `neo4j+s://<instance>.databases.neo4j.io`. `--reset` vide d'abord le graphe de la base ciblée (évite les doublons d'observations météo).
 
 ## 3. Vérifier
 Dans Neo4j Browser :
