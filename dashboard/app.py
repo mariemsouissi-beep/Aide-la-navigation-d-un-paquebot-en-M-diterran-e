@@ -94,10 +94,33 @@ with photo_col:
     st.caption("Photo : [CruisePanda](https://cruisepanda.com/)")
 st.caption(f"**{ship['name']}** · circuit 7 nuits Marseille → Gênes → Civitavecchia → Messine → Barcelone → Marseille · semaine météo 1–7 déc. 2026")
 
-tabs = st.tabs(["1 · Navire & ports", "2 · Étapes & distances", "3 · Circuit & météo", "4 · Contraintes & alertes", "5 · Scénarios", "6 · Sensibilité", "7 · Graphe interactif"])
+tabs = st.tabs(["ℹ️ Présentation", "1 · Navire & ports", "2 · Étapes & distances", "3 · Circuit & météo", "4 · Contraintes & alertes", "5 · Scénarios", "6 · Sensibilité", "7 · Graphe interactif"])
+
+with tabs[0]:
+    st.subheader("Problématique")
+    st.markdown(
+        "Comment planifier les vitesses de navigation sur chaque étape d’une croisière "
+        "méditerranéenne afin de concilier durée, consommation de carburant, coût, émissions "
+        "de CO₂ et confort, tout en tenant compte de la météo, des contraintes portuaires "
+        "et des réglementations maritimes ?"
+    )
+    st.subheader("Résumé d’accueil")
+    st.markdown(
+        f"Ce tableau de bord étudie le circuit de sept nuits **Marseille → Gênes → "
+        f"Civitavecchia → Messine → Barcelone → Marseille** pour le navire **{ship['name']}**. "
+        "Le graphe Neo4j relie le navire, les ports, les étapes, les points de route, "
+        "les observations météo et les contraintes réglementaires. Trois stratégies "
+        "— économique, rapide et confortable — sont comparées selon la durée, le carburant, "
+        "le coût, les émissions de CO₂ et l’inconfort. La carte, les alertes et l’analyse "
+        "de sensibilité aident à comprendre les compromis de chaque scénario."
+    )
+    st.info(
+        "Outil d’aide à la décision à visée académique : les résultats dépendent des données "
+        "et des hypothèses du modèle et ne constituent pas une recommandation de navigation réelle."
+    )
 
 # ---------------- 1 Navire & ports ----------------
-with tabs[0]:
+with tabs[1]:
     c = st.columns(6)
     c[0].metric("Passagers", fr(ship["passengers_max"], 0)); c[1].metric("Équipage", fr(ship["crew"], 0)); c[2].metric("Cabines", fr(ship["cabins"], 0))
     c[3].metric("Tonnage brut", fr(ship["gross_tonnage"], 0)+" GT"); c[4].metric("Vitesse max.", f"{ship['max_speed_kn']:.0f} kn"); c[5].metric("L / l / h", f"{ship['loa_m']:.0f} / {ship['beam_m']:.0f} / {ship['height_m']:.0f} m")
@@ -109,7 +132,7 @@ with tabs[0]:
     st.caption("Source : NGA World Port Index. Profondeur de référence = max(chenal, quai). Les colonnes « longueur / tirant d'eau max. » du WPI sont vides pour ces ports.")
 
 # ---------------- 2 Etapes & distances ----------------
-with tabs[1]:
+with tabs[2]:
     st.subheader("Étapes du circuit")
     st.write("Les distances viennent de `searoute` (réseau maritime simplifié). **Elles peuvent être modifiées ici** : le modèle est recalculé avec vos valeurs.")
     ed = legs0[["label","distance_nm","gc_nm","available_hours","min_speed_kn_required","pct_pelagos"]].copy()
@@ -128,7 +151,7 @@ res = {s: M.run(legs, ship, P, s) for s in ["économique", "rapide", "confortabl
 tot = pd.DataFrame({s: M.totals(r) for s, r in res.items()}).T
 
 # ---------------- 3 Circuit & météo ----------------
-with tabs[2]:
+with tabs[3]:
     wp = data["waypoints"]; fig = go.Figure()
     if wp.empty:
         st.warning("Les points de tracé ne sont pas encore importés dans Neo4j. Réimportez la base avec le script Python et l'option --reset.")
@@ -151,7 +174,7 @@ with tabs[2]:
     st.caption("Marseille et Civitavecchia n'ont pas de vagues dans la maille marine : les étapes proches utilisent le point valide le plus proche.")
 
 # ---------------- 4 Contraintes & alertes ----------------
-with tabs[3]:
+with tabs[4]:
     regs = data["regs"]; cons = cz.merge(zones.reset_index()[["zone_id","name"]], on="zone_id").merge(regs[["reg_id","name","param","value","applies_to"]].rename(columns={"name":"regle"}), left_on="zone_id", right_on="applies_to")
     cons = cons.merge(legs[["leg_id","label"]], on="leg_id")
     st.subheader("Contraintes réglementaires par étape (requête Cypher CROSSES → APPLIES_TO)")
@@ -177,7 +200,7 @@ with tabs[3]:
     for ico, msg in alerts: st.write(f"{ico} {msg}")
 
 # ---------------- 5 Scénarios ----------------
-with tabs[4]:
+with tabs[5]:
     sel = st.radio("Scénario affiché", ["économique", "rapide", "confortable"], horizontal=True)
     t, e = tot.loc[sel], tot.loc["économique"]
     c = st.columns(5); c[0].metric("Durée", f"{fr(t.hours)} h", f"{t.hours-e.hours:+.1f} h" if sel != "économique" else None, delta_color="off")
@@ -198,7 +221,7 @@ with tabs[4]:
     f = px.bar(allr, x="label", y="speed_kn", color="scénario", barmode="group", labels={"speed_kn":"Vitesse (kn)","label":""}); f.add_hline(y=M.v_economic(h, k), line_dash="dot", annotation_text=f"v* = {M.v_economic(h,k):.1f} kn (minimum de carburant par mille)"); f.update_layout(height=380, margin=dict(l=0, r=0, t=10, b=0)); show(f)
 
 # ---------------- 6 Sensibilité ----------------
-with tabs[5]:
+with tabs[6]:
     st.subheader("Consommation en fonction de la vitesse")
     v = np.arange(8, ship["max_speed_kn"]+0.01, 0.5); fr_ = M.fuel_rate(v, h, k)
     fa = go.Figure(); fa.add_trace(go.Scatter(x=v, y=fr_, name="Carburant (t/h)")); fa.add_trace(go.Scatter(x=v, y=fr_/v*10, name="Carburant pour 10 nm (t)", yaxis="y2"))
@@ -232,7 +255,7 @@ with tabs[5]:
 
 # ---------------- 7 Graphe interactif ----------------
 COLORS = {"Ship":"#5b3a9e","Route":"#e8742a","Leg":"#7fc6e8","Waypoint":"#d7a53c","Port":"#1fa3a3","WeatherZone":"#9a6b3a","Regulation":"#b79ad6","WeatherPoint":"#6bbf59","Scenario":"#e45c8f"}
-with tabs[6]:
+with tabs[7]:
     st.subheader("Graphe de connaissances interactif")
     st.success(f"Connecté à Neo4j : {fr(data['counts']['nœuds'],0)} nœuds, {fr(data['counts']['relations'],0)} relations")
     lab = data["label_counts"].set_index("label").n.to_dict() if not data["label_counts"].empty else {}
